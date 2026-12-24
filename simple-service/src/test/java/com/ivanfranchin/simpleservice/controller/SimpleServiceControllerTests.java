@@ -1,7 +1,6 @@
 package com.ivanfranchin.simpleservice.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,11 +12,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
 
 @WebMvcTest(SimpleServiceController.class)
 @Import(SecurityConfig.class)
-class SimpleServiceControllerTest {
+class SimpleServiceControllerTests {
 
   private static final String API_PUBLIC = "/api/public";
   private static final String API_PRIVATE = "/api/private";
@@ -28,28 +26,24 @@ class SimpleServiceControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @Test
-  void testGetPublicString() throws Exception {
-    ResultActions resultActions = mockMvc.perform(get(API_PUBLIC)).andDo(print());
-
-    resultActions
+  void getPublicStringShouldReturnPublicMessage() throws Exception {
+    mockMvc
+        .perform(get(API_PUBLIC))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MEDIA_TYPE_TEXT_PLAIN_UTF8))
         .andExpect(content().string("It is public."));
   }
 
   @Test
-  void testGetPrivateStringWithoutAuthentication() throws Exception {
-    ResultActions resultActions = mockMvc.perform(get(API_PRIVATE)).andDo(print());
-
-    resultActions.andExpect(status().isUnauthorized());
+  void getPrivateStringWithoutAuthenticationShouldReturn401() throws Exception {
+    mockMvc.perform(get(API_PRIVATE)).andExpect(status().isUnauthorized());
   }
 
   @Test
   @WithMockUser(value = "ivan")
-  void testGetPrivateStringWithValidCredentials() throws Exception {
-    ResultActions resultActions = mockMvc.perform(get(API_PRIVATE)).andDo(print());
-
-    resultActions
+  void getPrivateStringWithValidCredentialsShouldReturnPrivateMessage() throws Exception {
+    mockMvc
+        .perform(get(API_PRIVATE))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MEDIA_TYPE_TEXT_PLAIN_UTF8))
         .andExpect(content().string("ivan, it is private."));
