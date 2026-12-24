@@ -9,7 +9,7 @@ import org.springframework.context.annotation.ImportRuntimeHints;
 @SpringBootApplication
 public class SimpleServiceApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(SimpleServiceApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(SimpleServiceApplication.class, args);
+  }
 }

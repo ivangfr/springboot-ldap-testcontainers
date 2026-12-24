@@ -9,10 +9,11 @@ import org.springframework.security.config.ldap.LdapBindAuthenticationManagerFac
 @Configuration
 public class LdapAuthenticationConfig {
 
-    @Bean
-    AuthenticationManager ldapAuthenticationManager(BaseLdapPathContextSource contextSource) {
-        LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(contextSource);
-        factory.setUserDnPatterns("uid={0}");
-        return factory.createAuthenticationManager();
-    }
+  @Bean
+  AuthenticationManager ldapAuthenticationManager(BaseLdapPathContextSource contextSource) {
+    LdapBindAuthenticationManagerFactory factory =
+        new LdapBindAuthenticationManagerFactory(contextSource);
+    factory.setUserDnPatterns("uid={0}");
+    return factory.createAuthenticationManager();
+  }
 }

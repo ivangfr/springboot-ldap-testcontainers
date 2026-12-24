@@ -11,14 +11,16 @@ import org.springframework.security.authentication.AuthenticationManager;
 
 public class NativeRuntimeHintsRegistrar implements RuntimeHintsRegistrar {
 
-    @Override
-    public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
-        hints.proxies().registerJdkProxy(
-                AuthenticationManager.class,
-                MessageSourceAware.class,
-                InitializingBean.class,
-                SpringProxy.class,
-                Advised.class,
-                DecoratingProxy.class);
-    }
+  @Override
+  public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
+    hints
+        .proxies()
+        .registerJdkProxy(
+            AuthenticationManager.class,
+            MessageSourceAware.class,
+            InitializingBean.class,
+            SpringProxy.class,
+            Advised.class,
+            DecoratingProxy.class);
+  }
 }

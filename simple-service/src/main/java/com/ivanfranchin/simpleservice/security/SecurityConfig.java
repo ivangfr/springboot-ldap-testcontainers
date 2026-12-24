@@ -10,15 +10,20 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-    @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) {
-        return http.authorizeHttpRequests(
-                        authorizeHttpRequests -> authorizeHttpRequests
-                                .requestMatchers(HttpMethod.GET, "/api/private").authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/public").permitAll()
-                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
-                                .anyRequest().authenticated())
-                .httpBasic(Customizer.withDefaults())
-                .build();
-    }
+  @Bean
+  SecurityFilterChain filterChain(HttpSecurity http) {
+    return http.authorizeHttpRequests(authorizeHttpRequests ->
+            authorizeHttpRequests
+                .requestMatchers(HttpMethod.GET, "/api/private")
+                .authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/public")
+                .permitAll()
+                .requestMatchers(
+                    "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**")
+                .permitAll()
+                .anyRequest()
+                .authenticated())
+        .httpBasic(Customizer.withDefaults())
+        .build();
+  }
 }
