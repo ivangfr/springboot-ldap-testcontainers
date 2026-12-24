@@ -17,7 +17,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 ## Project Overview
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph users ["Users"]
         HTTP["REST Clients"]
         Browser["Browser"]
