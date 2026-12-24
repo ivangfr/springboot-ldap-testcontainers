@@ -1,0 +1,26 @@
+package com.ivanfranchin.simpleservice.config;
+
+import java.util.Map;
+import org.springframework.boot.web.error.ErrorAttributeOptions;
+import org.springframework.boot.web.error.ErrorAttributeOptions.Include;
+import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
+import org.springframework.boot.webmvc.error.ErrorAttributes;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.request.WebRequest;
+
+@Configuration
+public class ErrorAttributesConfig {
+
+  @Bean
+  ErrorAttributes errorAttributes() {
+    return new DefaultErrorAttributes() {
+      @Override
+      public Map<String, Object> getErrorAttributes(
+          WebRequest webRequest, ErrorAttributeOptions options) {
+        return super.getErrorAttributes(
+            webRequest, options.including(Include.MESSAGE, Include.BINDING_ERRORS));
+      }
+    };
+  }
+}

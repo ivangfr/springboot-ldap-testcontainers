@@ -233,7 +233,7 @@ There are two ways to import those users: by running a script or by using [`phpL
   docker compose down -v
   ```
 
-## Running Test Cases
+## Running Tests
 
 - In a terminal, make sure you are inside the `springboot-ldap-testcontainers` root folder
 
