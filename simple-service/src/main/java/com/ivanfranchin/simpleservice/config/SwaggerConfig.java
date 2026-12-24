@@ -12,22 +12,24 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
-    @Value("${spring.application.name}")
-    private String applicationName;
+  @Value("${spring.application.name}")
+  private String applicationName;
 
-    @Bean
-    OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .components(
-                        new Components().addSecuritySchemes(BASIC_AUTH_SECURITY_SCHEME,
-                                new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
-                .info(new Info().title(applicationName));
-    }
+  @Bean
+  OpenAPI customOpenAPI() {
+    return new OpenAPI()
+        .components(
+            new Components()
+                .addSecuritySchemes(
+                    BASIC_AUTH_SECURITY_SCHEME,
+                    new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
+        .info(new Info().title(applicationName));
+  }
 
-    @Bean
-    GroupedOpenApi customApi() {
-        return GroupedOpenApi.builder().group("api").pathsToMatch("/api/**").build();
-    }
+  @Bean
+  GroupedOpenApi customApi() {
+    return GroupedOpenApi.builder().group("api").pathsToMatch("/api/**").build();
+  }
 
-    public static final String BASIC_AUTH_SECURITY_SCHEME = "basicAuth";
+  public static final String BASIC_AUTH_SECURITY_SCHEME = "basicAuth";
 }
