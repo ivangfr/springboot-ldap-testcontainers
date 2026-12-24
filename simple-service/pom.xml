@@ -10,7 +10,7 @@
     </parent>
     <artifactId>simple-service</artifactId>
     <name>simple-service</name>
-    <description>Demo project for Spring Boot</description>
+    <description/>
     <url/>
     <licenses>
         <license/>
@@ -25,7 +25,7 @@
         <url/>
     </scm>
     <properties>
-        <springdoc-openapi.version>3.0.1</springdoc-openapi.version>
+        <springdoc-openapi.version>3.3.1</springdoc-openapi.version>
     </properties>
     <dependencies>
         <dependency>

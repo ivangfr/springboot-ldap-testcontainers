@@ -6,14 +6,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.testcontainers.containers.BindMode;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -23,10 +21,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.io.IOException;
 import java.util.stream.Stream;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 @Testcontainers
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class SimpleServiceApplicationIT {
 
@@ -39,7 +35,7 @@ class SimpleServiceApplicationIT {
     private static final int OPENLDAP_EXPOSED_PORT = 389;
 
     @Autowired
-    private TestRestTemplate testRestTemplate;
+    private RestTestClient restTestClient;
 
     @Container
     private static final GenericContainer<?> openldapContainer = new GenericContainer<>("osixia/openldap:1.5.0")
@@ -66,39 +62,35 @@ class SimpleServiceApplicationIT {
 
     @Test
     void testGetPublicString() {
-        ResponseEntity<String> responseEntity = testRestTemplate.getForEntity(API_PUBLIC, String.class);
-
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(responseEntity.getBody()).isNotNull();
-        assertThat(responseEntity.getBody()).isEqualTo("It is public.");
+        restTestClient.get().uri(API_PUBLIC)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class).isEqualTo("It is public.");
     }
 
     @Test
     void testGetPrivateStringWithoutAuthentication() {
-        ResponseEntity<String> responseEntity = testRestTemplate.getForEntity(API_PRIVATE, String.class);
-
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        restTestClient.get().uri(API_PRIVATE)
+                .exchange()
+                .expectStatus().isUnauthorized();
     }
 
     @Test
     void testGetPrivateStringWithValidCredentials() {
-        ResponseEntity<String> responseEntity = testRestTemplate
-                .withBasicAuth(BGATES_VALID_USERNAME, BGATES_VALID_PASSWORD)
-                .getForEntity(API_PRIVATE, String.class);
-
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(responseEntity.getBody()).isNotNull();
-        assertThat(responseEntity.getBody()).isEqualTo("bgates, it is private.");
+        restTestClient.get().uri(API_PRIVATE)
+                .headers(headers -> headers.setBasicAuth(BGATES_VALID_USERNAME, BGATES_VALID_PASSWORD))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class).isEqualTo("bgates, it is private.");
     }
 
     @ParameterizedTest
     @MethodSource("provideInvalidCredentials")
     void testGetPrivateStringWithInvalidCredentials(String username, String password) {
-        ResponseEntity<String> responseEntity = testRestTemplate
-                .withBasicAuth(username, password)
-                .getForEntity(API_PRIVATE, String.class);
-
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        restTestClient.get().uri(API_PRIVATE)
+                .headers(headers -> headers.setBasicAuth(username, password))
+                .exchange()
+                .expectStatus().isUnauthorized();
     }
 
     private static Stream<Arguments> provideInvalidCredentials() {
